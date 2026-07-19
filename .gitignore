@@ -1,0 +1,10 @@
+node_modules/
+.expo/
+dist/
+.DS_Store
+
+# local database and logs
+backend/data/symbioos.db
+backend/data/symbioos.db-wal
+backend/data/symbioos.db-shm
+*.log
