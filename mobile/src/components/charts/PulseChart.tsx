@@ -157,7 +157,7 @@ export function PulseChart({
 
           {/* grid: capacity + half capacity */}
           <Line x1={0} x2={width} y1={yLevel(capacity)} y2={yLevel(capacity)} stroke={color.critical} strokeWidth={1.2} strokeDasharray="6 5" opacity={0.85} />
-          <SvgText x={4} y={yLevel(capacity) - 5} fill={color.inkSecondary} fontSize={10} fontFamily="IBMPlexMono_400Regular">
+          <SvgText x={width - 4} y={yLevel(capacity) - 5} fill={color.inkSecondary} fontSize={10} fontFamily="IBMPlexMono_400Regular" textAnchor="end">
             tank capacity {fmtL(capacity)}
           </SvgText>
           <Line x1={0} x2={width} y1={yLevel(capacity / 2)} y2={yLevel(capacity / 2)} stroke={color.grid} strokeWidth={1} />

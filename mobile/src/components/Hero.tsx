@@ -1,6 +1,6 @@
 import React from 'react';
 import { ImageBackground, StatusBar, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused } from 'expo-router';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { radius } from '../theme';
 
@@ -31,16 +31,16 @@ export function Hero({
   style?: StyleProp<ViewStyle>;
   strength?: 'standard' | 'dark';
 }) {
-  const topAlpha = strength === 'dark' ? 0.72 : 0.55;
-  const midAlpha = strength === 'dark' ? 0.6 : 0.42;
+  const topAlpha = strength === 'dark' ? 0.78 : 0.62;
+  const midAlpha = strength === 'dark' ? 0.68 : 0.55;
   return (
     <ImageBackground source={source} resizeMode="cover" style={[{ height, width: '100%' }, style]}>
       <Svg width="100%" height="100%" style={{ position: 'absolute' }}>
         <Defs>
           <LinearGradient id="heroShade" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor="#0C2A1F" stopOpacity={topAlpha} />
-            <Stop offset="0.55" stopColor="#123D2E" stopOpacity={midAlpha} />
-            <Stop offset="1" stopColor="#123D2E" stopOpacity={strength === 'dark' ? 0.8 : 0.68} />
+            <Stop offset="0.55" stopColor="#14503A" stopOpacity={midAlpha} />
+            <Stop offset="1" stopColor="#123D2E" stopOpacity={strength === 'dark' ? 0.86 : 0.78} />
           </LinearGradient>
         </Defs>
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroShade)" />

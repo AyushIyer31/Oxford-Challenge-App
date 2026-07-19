@@ -86,7 +86,7 @@ export default function Actions() {
         {/* ------------------------------------------------------------ hero */}
         <Hero source={require('../../assets/heroes/hero-drops.jpg')} height={Math.max(280, height * 0.32)} strength="dark">
           <View style={{ flex: 1, paddingTop: insets.top + space(2), paddingHorizontal: space(5) }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: space(14) }}>
               <Text style={{ fontFamily: font.display, fontSize: 22, color: color.onDark }}>Actions</Text>
               <StatusPill
                 onDark
@@ -148,7 +148,7 @@ export default function Actions() {
                 <Text style={type.small} numberOfLines={3}>
                   {open.rationale}
                 </Text>
-                <View style={{ flexDirection: 'row', gap: space(4), marginTop: space(1) }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(4), marginTop: space(1), rowGap: space(1) }}>
                   <Fact icon="clock-outline" text={`Peak ${fmtTime(open.peakWindowStart)}–${fmtTime(open.peakWindowEnd)}`} />
                   {open.status === 'proposed' ? (
                     <>
@@ -271,7 +271,7 @@ export default function Actions() {
                   {e.action === 'schedule.applied' ? (
                     <Text style={type.small}>
                       bypass {fmtL(e.detail.objectiveBeforeL as number)} → {fmtL(e.detail.objectiveAfterL as number)} ·{' '}
-                      {(e.detail.moves as unknown[]).length} moves
+                      {(e.detail.moves as unknown[]).length} move{(e.detail.moves as unknown[]).length === 1 ? '' : 's'}
                     </Text>
                   ) : null}
                 </Card>

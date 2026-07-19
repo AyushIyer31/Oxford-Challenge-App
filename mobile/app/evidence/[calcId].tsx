@@ -31,7 +31,7 @@ export default function Evidence() {
         <Text style={type.h1}>Evidence chain</Text>
       </View>
 
-      <Card tone="raised" style={{ gap: space(1) }}>
+      <Card style={{ gap: space(1) }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Label>Calculation</Label>
           <EvidenceBadge evidence={c.evidence} />

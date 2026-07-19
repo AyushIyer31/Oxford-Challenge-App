@@ -1,8 +1,20 @@
 import React from 'react';
 import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+
+/**
+ * Minimal structural type for the pieces of the React Navigation tab-bar
+ * props we use ("@react-navigation/bottom-tabs" is a transitive dependency of
+ * expo-router and its types are not directly resolvable here).
+ */
+interface TabBarProps {
+  state: { index: number; routes: { key: string; name: string }[] };
+  navigation: {
+    emit: (e: { type: 'tabPress'; target: string; canPreventDefault: true }) => { defaultPrevented: boolean };
+    navigate: (name: string) => void;
+  };
+}
 import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { color, font, motion, radius, shadow, space } from '../theme';
@@ -94,7 +106,7 @@ function TabItem({
 }
 
 /** Floating deep-forest pill navigation, safe-area aware. */
-export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
+export function FloatingTabBar({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const showLabel = width >= 375;

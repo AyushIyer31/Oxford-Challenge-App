@@ -49,23 +49,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const token = await store.get(TOKEN_KEY);
         const cachedUser = await store.get(USER_KEY);
         // Dev-only convenience: EXPO_PUBLIC_DEV_LOGIN="email:password" signs in
-        // through the real backend when no session exists. Never bypasses auth;
-        // inert in production builds and when the variable is unset.
-        if (!token && __DEV__ && process.env.EXPO_PUBLIC_DEV_LOGIN) {
+        // through the real backend when no valid session exists. Never bypasses
+        // auth; inert in production builds and when the variable is unset.
+        const devLogin = async (): Promise<boolean> => {
+          if (!__DEV__ || !process.env.EXPO_PUBLIC_DEV_LOGIN) return false;
           const [email, password] = process.env.EXPO_PUBLIC_DEV_LOGIN.split(':');
-          if (email && password) {
-            try {
-              const res = await api.post<{ token: string; user: User }>('/api/auth/login', { email, password });
-              setAuthToken(res.data.token);
-              await store.set(TOKEN_KEY, res.data.token);
-              await store.set(USER_KEY, JSON.stringify(res.data.user));
-              setUser(res.data.user);
-              return;
-            } catch {
-              // fall through to the normal login screen
-            }
+          if (!email || !password) return false;
+          try {
+            const res = await api.post<{ token: string; user: User }>('/api/auth/login', { email, password });
+            setAuthToken(res.data.token);
+            await store.set(TOKEN_KEY, res.data.token);
+            await store.set(USER_KEY, JSON.stringify(res.data.user));
+            setUser(res.data.user);
+            return true;
+          } catch {
+            return false; // fall through to the normal login screen
           }
-        }
+        };
+        if (!token && (await devLogin())) return;
         if (token && cachedUser) {
           setAuthToken(token);
           // Validate the stored session against the server.
@@ -77,6 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               setAuthToken(null);
               await store.delete(TOKEN_KEY);
               await store.delete(USER_KEY);
+              await devLogin();
             } else {
               // Backend unreachable: keep the cached identity, screens will
               // show their offline states and retry.

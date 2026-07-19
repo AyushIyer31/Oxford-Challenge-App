@@ -31,8 +31,9 @@ problem" to "move the load" that demand response brought to electric grids.
 ```
 backend/   Fastify + SQLite API: ingestion, calculation engine, optimizer,
            replay, auth, hash-chained action ledger. 41 unit/API tests.
-mobile/    Expo (React Native) app: Shift Pulse, Pollution Control Strip,
-           recommendation approval, evidence chains, ledger, system health.
+mobile/    Expo (React Native) app: Shift Pulse hero, Pollution Control Strip,
+           Forecast, Actions, evidence chains, ledger, pilot replay — premium
+           light design system (Manrope, forest/sage/mint, floating pill nav).
 docs/      Demo script and data-provenance documentation.
 ```
 
@@ -73,7 +74,7 @@ each role may do.
 
 ## Exact pilot replay instructions
 
-1. Sign in (operator or manager) → **System** tab.
+1. Sign in (operator or manager) → **More** tab.
 2. Under *Pilot replay*, start **Cherwell pilot day — 18 June 2026**.
 3. Every replayed record keeps its **original dataset timestamp**
    (`raw_records.original_timestamp`) and is labelled `replay` end-to-end. The
@@ -90,7 +91,7 @@ what is measured / estimated / assumed, and how a physical pilot replaces it.
 ## Exact Oxford demonstration sequence (~4 minutes)
 
 1. **Sign in as manager.** The Shift Pulse screen opens on the pilot site.
-2. **System → start the pilot replay** (live-paced; the anchor jumps to just before the morning peak). Point out the purple
+2. **More → start the pilot replay** (live-paced; the anchor jumps to just before the morning peak). Point out the purple
    *HISTORICAL REPLAY* banner: original values and timestamps, checksum-pinned.
 3. **Shift Pulse.** The 12-hour forecast shows the mid-morning synthetic
    cluster: the projected tank level crosses capacity; the peak card reads
@@ -112,7 +113,7 @@ what is measured / estimated / assumed, and how a physical pilot replaces it.
    ghost outlines at their original slots on the **Pollution Control Strip**.
 8. **Ledger.** The approval, the optimizer run, and the schedule application
    are chained entries; the header verifies the hash chain end-to-end.
-9. **Close on System:** gateway health, calibration expiry, and the lab
+9. **Close on More:** gateway health, calibration expiry, and the lab
    results workflow that will turn the membrane's *assumed* 90 % capture into
    a *verified* number during the physical pilot.
 

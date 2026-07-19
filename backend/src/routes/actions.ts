@@ -131,10 +131,13 @@ export async function actionRoutes(app: FastifyInstance): Promise<void> {
 
       // 4. Replay honesty: recorded telemetry after this point no longer
       //    describes the intervened schedule.
+      const siteTz = (app.db.prepare(`SELECT timezone FROM sites WHERE id = ?`).get(siteId) as { timezone: string })
+        .timezone;
+      const atLocal = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: siteTz });
       markDivergence(
         app.db,
         siteId,
-        `Schedule intervention applied at ${now.toISOString()} (${run.moves.length} moves). Recorded pilot telemetry after this point is withheld because it reflects the original, un-intervened day.`,
+        `Schedule intervention applied at ${atLocal} (${run.moves.length} move${run.moves.length === 1 ? '' : 's'}). Recorded pilot telemetry after this point is withheld because it reflects the original, un-intervened day.`,
         now,
       );
 

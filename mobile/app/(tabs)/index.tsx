@@ -5,7 +5,14 @@ import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useShiftPulse } from '../../src/hooks/queries';
 import { useAuth } from '../../src/state/AuthContext';
-import { color, font, radius, riskColor, riskLabel, space, type } from '../../src/theme';
+import { color, font, radius, riskColor, space, type } from '../../src/theme';
+
+const heroRiskLabel: Record<string, string> = {
+  ok: 'In capacity',
+  elevated: 'Elevated',
+  critical: 'Critical',
+  bypass: 'Bypass ahead',
+};
 import { Card, Label, StatusPill, Tap } from '../../src/components/core';
 import { Hero, HeroStatusBar, Sheet } from '../../src/components/Hero';
 import { RiskRing } from '../../src/components/RiskRing';
@@ -59,11 +66,17 @@ export default function ShiftPulse() {
   const running = data.batches.filter((b) => b.status === 'running' || b.status === 'draining');
   const upcoming = data.batches.filter((b) => b.status === 'scheduled').slice(0, 8);
 
-  const summary = peak
-    ? `Drains from the ${shiftName(data.serverTime).toLowerCase()} plan will exceed treatment capacity ${fmtRelative(
-        peak.windowStart,
-      )}. Projected untreated bypass ${fmtL(f.totals.bypassL)}, carrying about ${fmtMass(f.totals.bypassFibreMg)} of microfibre.`
-    : 'Every scheduled drain in the next 12 hours stays within SymbioMembrane treatment capacity.';
+  const summary =
+    peak && f.totals.bypassL > 0
+      ? `Drains from the ${shiftName(data.serverTime).toLowerCase()} plan will exceed treatment capacity ${fmtRelative(
+          peak.windowStart,
+        )}. Projected untreated bypass ${fmtL(f.totals.bypassL)}, carrying about ${fmtMass(f.totals.bypassFibreMg)} of microfibre.`
+      : peak
+        ? `Inflow clusters ${fmtRelative(peak.windowStart)} will squeeze tank headroom to ${Math.max(
+            0,
+            Math.round(((f.tankCapacityL - peak.maxProjectedTankL) / f.tankCapacityL) * 100),
+          )}%, but every drain stays within treatment capacity — no untreated bypass projected.`
+        : 'Every scheduled drain in the next 12 hours stays within SymbioMembrane treatment capacity.';
 
   return (
     <View style={{ flex: 1, backgroundColor: color.page }}>
@@ -75,12 +88,14 @@ export default function ShiftPulse() {
         {/* ------------------------------------------------------------ hero */}
         <Hero source={require('../../assets/heroes/hero-water.jpg')} height={Math.max(340, height * 0.4)}>
           <View style={{ flex: 1, paddingTop: insets.top + space(2), paddingHorizontal: space(5) }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingRight: space(14) }}>
               <View
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: space(2),
+                  flexShrink: 1,
+                  marginRight: space(2),
                   backgroundColor: 'rgba(255,255,255,0.14)',
                   borderRadius: radius.pill,
                   paddingHorizontal: space(3.5),
@@ -88,14 +103,14 @@ export default function ShiftPulse() {
                 }}
               >
                 <MaterialCommunityIcons name="factory" size={14} color={color.onDark} />
-                <Text style={{ fontFamily: font.semibold, fontSize: 13, color: color.onDark }}>
+                <Text style={{ fontFamily: font.semibold, fontSize: 13, color: color.onDark, flexShrink: 1 }} numberOfLines={1}>
                   {data.site.name.split('—')[0]?.trim()}
                 </Text>
               </View>
-              <StatusPill onDark tint={riskColor[overall] ?? color.good} label={riskLabel[overall] ?? 'Within capacity'} compact />
+              <StatusPill onDark tint={riskColor[overall] ?? color.good} label={heroRiskLabel[overall] ?? 'In capacity'} compact />
             </View>
 
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: space(6) }}>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: space(13) }}>
               <View
                 style={{
                   borderRadius: 999,
@@ -126,10 +141,12 @@ export default function ShiftPulse() {
                   </View>
                 )}
                 {data.replay ? (
-                  <View style={[pillStyle, { backgroundColor: 'rgba(122,106,223,0.42)' }]}>
-                    <MaterialCommunityIcons name="history" size={13} color={color.onDark} />
-                    <Text style={pillText}>Replay</Text>
-                  </View>
+                  <Tap onPress={() => router.push('/(tabs)/more')} haptic="none" accessibilityLabel="Replay details">
+                    <View style={[pillStyle, { backgroundColor: 'rgba(122,106,223,0.42)' }]}>
+                      <MaterialCommunityIcons name="history" size={13} color={color.onDark} />
+                      <Text style={pillText}>Replay</Text>
+                    </View>
+                  </Tap>
                 ) : null}
                 <View style={pillStyle}>
                   <MaterialCommunityIcons name="sync" size={13} color={color.onDark} />
@@ -217,7 +234,7 @@ export default function ShiftPulse() {
                         }}
                       >
                         <MaterialCommunityIcons
-                          name={b.status === 'draining' ? 'water-arrow-down' : 'rotate-3d-variant'}
+                          name={b.status === 'draining' ? 'wave-arrow-down' : 'rotate-3d-variant'}
                           size={19}
                           color={b.status === 'draining' ? color.fibre : color.water}
                         />

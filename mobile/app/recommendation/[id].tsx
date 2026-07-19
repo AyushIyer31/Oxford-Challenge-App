@@ -60,7 +60,7 @@ export default function RecommendationScreen() {
           recalculated capacity risk, and recorded the decision in the Action Ledger.
         </Text>
 
-        <Card tone="raised" style={{ gap: space(1) }}>
+        <Card style={{ gap: space(1) }}>
           <Label>Result</Label>
           <KV k="Optimizer status" v={run.status.toUpperCase()} />
           <KV k="Projected bypass before" v={fmtL(run.objectiveBefore)} vStyle={{ color: color.critical }} />

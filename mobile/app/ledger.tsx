@@ -1,12 +1,11 @@
 import React from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useLedger } from '../../src/hooks/queries';
-import { color, space, type } from '../../src/theme';
-import { Card, Label, StatusPill } from '../../src/components/core';
-import { EmptyState, ErrorState, LoadingState } from '../../src/components/states';
-import { actionLabel, fmtDateTime, fmtDurationMs, fmtL, shortHash } from '../../src/format';
+import { useLedger } from '../src/hooks/queries';
+import { color, space, type } from '../src/theme';
+import { Card, Label, StatusPill } from '../src/components/core';
+import { EmptyState, ErrorState, LoadingState } from '../src/components/states';
+import { actionLabel, fmtDateTime, fmtDurationMs, fmtL, shortHash } from '../src/format';
 
 const actionIcon: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> = {
   'recommendation.approved': 'check-decagram',
@@ -26,23 +25,13 @@ const actionIcon: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> =
 export default function Ledger() {
   const { data, isLoading, error, refetch, isRefetching } = useLedger();
 
-  if (isLoading)
-    return (
-      <Screen>
-        <LoadingState message="Verifying the ledger hash chain…" />
-      </Screen>
-    );
-  if (error || !data)
-    return (
-      <Screen>
-        <ErrorState error={error} onRetry={refetch} />
-      </Screen>
-    );
+  if (isLoading) return <LoadingState message="Verifying the ledger hash chain…" />;
+  if (error || !data) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <Screen>
+    <View style={{ flex: 1, backgroundColor: color.page }}>
       <ScrollView
-        contentContainerStyle={{ padding: space(4), gap: space(3), paddingBottom: space(8) }}
+        contentContainerStyle={{ padding: space(5), gap: space(3), paddingBottom: space(10) }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={color.inkSecondary} />}
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -64,7 +53,7 @@ export default function Ledger() {
             body="Approvals, dismissals, schedule changes, imports, and replay controls will appear here as they happen."
           />
         ) : (
-          data.entries.map((e) => (
+          data.entries.map((e: (typeof data.entries)[number]) => (
             <Card key={e.id} style={{ gap: space(1) }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
                 <MaterialCommunityIcons
@@ -87,7 +76,7 @@ export default function Ledger() {
           ))
         )}
       </ScrollView>
-    </Screen>
+    </View>
   );
 }
 
@@ -134,8 +123,4 @@ function LedgerDetail({ action, detail }: { action: string; detail: Record<strin
     return <Text style={type.small}>{String(detail.title)}</Text>;
   }
   return null;
-}
-
-function Screen({ children }: { children: React.ReactNode }) {
-  return <SafeAreaView style={{ flex: 1, backgroundColor: color.page }} edges={['top']}>{children}</SafeAreaView>;
 }

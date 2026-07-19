@@ -34,7 +34,7 @@ export function ReplayBanner({ replay }: { replay: ReplayContext | null }) {
             {replay.progress != null ? ` · ${fmtPct(replay.progress * 100)}` : ''}
           </Text>
         </View>
-        <Text style={[type.small, { color: color.ink }]} numberOfLines={1}>
+        <Text style={[type.small, { color: color.ink }]} numberOfLines={2}>
           {replay.dataset.name}
         </Text>
         <Text style={type.micro}>

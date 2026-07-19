@@ -55,6 +55,21 @@ export function ControlStrip({
 
   return (
     <View>
+      <View style={{ flexDirection: 'row' }}>
+        {/* fixed machine-label rail */}
+        <View style={{ width: 46, paddingTop: HEADER_H }}>
+          {machines.map((m) => (
+            <View
+              key={m.id}
+              style={{ height: LANE_H + DRAIN_H + LANE_GAP, justifyContent: 'center' }}
+            >
+              <Text style={[type.micro, { fontSize: 10 }]}>{shortName(m.name)}</Text>
+            </View>
+          ))}
+          <View style={{ height: RIBBON_H + 4, justifyContent: 'center' }}>
+            <Text style={[type.micro, { fontSize: 9 }]}>RISK</Text>
+          </View>
+        </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentOffset={{ x: Math.max(0, nowX - 60), y: 0 }}>
         <Svg width={totalW} height={totalH}>
           {/* hour grid + labels */}
@@ -73,9 +88,6 @@ export function ControlStrip({
             return (
               <G key={m.id}>
                 <Rect x={0} y={y} width={totalW} height={LANE_H} fill={color.tinted} rx={10} />
-                <SvgText x={8} y={y + 14} fill={color.inkMuted} fontSize={9} fontFamily="IBMPlexMono_400Regular" letterSpacing={0.6}>
-                  {m.name.toUpperCase()}
-                </SvgText>
                 {batches
                   .filter((b) => b.machineId === m.id && b.status !== 'cancelled')
                   .map((b) => {
@@ -164,15 +176,13 @@ export function ControlStrip({
               />
             );
           })}
-          <SvgText x={x(forecast.horizonStart) + 3} y={ribbonY + RIBBON_H + 12} fill={color.inkMuted} fontSize={9} fontFamily="IBMPlexMono_400Regular" letterSpacing={0.6}>
-            SYMBIOMEMBRANE CAPACITY RISK
-          </SvgText>
 
           {/* now line */}
           <Line x1={nowX} x2={nowX} y1={HEADER_H - 4} y2={ribbonY + RIBBON_H} stroke={color.forest} strokeWidth={1.6} opacity={0.9} />
           <Path d={`M ${nowX - 4} ${HEADER_H - 4} L ${nowX + 4} ${HEADER_H - 4} L ${nowX} ${HEADER_H + 2} Z`} fill={color.forest} />
         </Svg>
       </ScrollView>
+      </View>
 
       <View style={{ flexDirection: 'row', gap: space(4), marginTop: space(2), flexWrap: 'wrap' }}>
         <Legend tint={color.fibre} label="Drain event (height = fibre load)" />
@@ -182,6 +192,17 @@ export function ControlStrip({
       </View>
     </View>
   );
+}
+
+/** "Washer-extractor 2" → "WE 2" for the fixed rail. */
+function shortName(name: string): string {
+  const words = name.split(/[\s-]+/);
+  const digits = words.filter((w) => /^\d+$/.test(w)).join('');
+  const initials = words
+    .filter((w) => !/^\d+$/.test(w))
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+  return digits ? `${initials} ${digits}` : initials;
 }
 
 function truncate(s: string, maxChars: number): string {

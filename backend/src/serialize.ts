@@ -39,13 +39,25 @@ export function serializeBatch(db: DB, batch: Batch, burden: SourcedValue | null
     .prepare(`SELECT source, payload FROM raw_records WHERE id = ?`)
     .get(batch.sourceRecordId) as { source: string; payload: string } | undefined;
   const isReplay = source?.source === 'replay';
+  // "Original start" means the pre-intervention slot: the fromStart of the
+  // first applied schedule change that moved this batch. (The dataset's
+  // original timestamp is separate and lives on the raw source record.)
   let originalPlannedStart: string | null = null;
-  if (isReplay && source) {
+  const changes = db
+    .prepare(
+      `SELECT payload FROM raw_records WHERE site_id = ? AND kind = 'schedule_change' ORDER BY received_at ASC`,
+    )
+    .all(batch.siteId) as { payload: string }[];
+  for (const change of changes) {
     try {
-      originalPlannedStart =
-        (JSON.parse(source.payload)._replay_original_times?.planned_start as string) ?? null;
+      const moves = (JSON.parse(change.payload).moves ?? []) as { batchId: string; fromStart: string }[];
+      const move = moves.find((m) => m.batchId === batch.id);
+      if (move) {
+        originalPlannedStart = move.fromStart;
+        break;
+      }
     } catch {
-      originalPlannedStart = null;
+      // malformed change payloads are ignored for display purposes
     }
   }
   const start = new Date(batch.plannedStart).getTime();
